@@ -59,9 +59,40 @@ Humidity is displayed but does not determine status. The documented sketches con
 
 Open each sketch separately in Arduino IDE with the Seeed XIAO SAMD21 board support installed. Required headers include SPI, Wire, U8x8 (U8g2), DHT (DHT20-compatible), protothreads (`pt.h`) and Servo. Exact library versions have not been verified.
 
-## Prototype documentation
+## Real hardware prototype and demonstration
 
-The supplied design materials contain functional block diagrams, circuit illustrations and component images. Genuine prototype snapshots have been extracted from the team demonstration video; image upload and annotations are pending. See [hardware and prototype explanation](docs/hardware.md) for the documented design.
+The laboratory prototype demonstrates the interaction between two XIAO SAMD21 controllers, environmental and rotary sensing, OLED feedback and servo actuation.
+
+### 1. Complete physical prototype
+
+The master acquires sensor readings and sends a condition byte to the slave. The slave interprets the received condition and commands the servo. The connected boards and jumper wiring form the distributed embedded prototype.
+
+### 2. Controller connections
+
+The master initiates SPI transfers at 1 MHz in mode 0. The slave uses the SAMD21 SERCOM0 peripheral and an interrupt handler to receive the status byte. I2C is used for the OLED interfaces. Exact physical pin routing requires verification.
+
+### 3. Live OLED feedback
+
+The master OLED presents temperature, humidity and rotary angle. The slave OLED presents normal extrusion, under-extrusion or over-extrusion messages according to the received status.
+
+### 4. Practical rotary sensor testing
+
+Manual adjustment of the rotary sensor simulates mechanical variation. The master evaluates the angle and temperature thresholds, transmits the classification, and the slave commands a corresponding servo position of 0°, 90° or 180°.
+
+### Hardware and software interaction
+
+```mermaid
+flowchart TD
+ A[Physical sensor inputs] --> B[Master sensor acquisition]
+ B --> C[Master OLED readings]
+ B --> D[Threshold classification]
+ D --> E[SPI status byte]
+ E --> F[Slave interrupt reception]
+ F --> G[Slave OLED status]
+ F --> H[Servo position command]
+```
+
+Original demonstration-video snapshots have been prepared for these four stages but are not yet hosted in the repository. See [hardware documentation](docs/hardware.md) for further details.
 
 ## Scope and limitations
 
