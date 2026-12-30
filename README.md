@@ -61,23 +61,21 @@ Open each sketch separately in Arduino IDE with the Seeed XIAO SAMD21 board supp
 
 ## Real hardware prototype and demonstration
 
-The laboratory prototype demonstrates the interaction between two XIAO SAMD21 controllers, environmental and rotary sensing, OLED feedback and servo actuation.
+### 1. Connected physical prototype
 
-### 1. Complete physical prototype
+**Hardware highlights:** Two powered XIAO controller assemblies, integrated OLED displays, jumper wiring and a rotary angle sensor (black shaft on the left). The upper assembly is connected to the rotary input; the lower display provides condition feedback.
 
-The master acquires sensor readings and sends a condition byte to the slave. The slave interprets the received condition and commands the servo. The connected boards and jumper wiring form the distributed embedded prototype.
+### 2. Firmware development environment
 
-### 2. Controller connections
+**Software highlights:** Arduino IDE windows on the laptop show the development environment used for the master and slave sketches. The firmware implements sensor acquisition, threshold classification and SPI communication.
 
-The master initiates SPI transfers at 1 MHz in mode 0. The slave uses the SAMD21 SERCOM0 peripheral and an interrupt handler to receive the status byte. I2C is used for the OLED interfaces. Exact physical pin routing requires verification.
+### 3. Slave firmware and serial debugging
 
-### 3. Live OLED feedback
+**Software highlights:** The closer laptop view shows Arduino source code and serial monitor output. The slave firmware handles received status bytes, OLED messages and servo commands. The photograph does not establish measured timing or accuracy.
 
-The master OLED presents temperature, humidity and rotary angle. The slave OLED presents normal extrusion, under-extrusion or over-extrusion messages according to the received status.
+### 4. Physical integration and actuator demonstration
 
-### 4. Practical rotary sensor testing
-
-Manual adjustment of the rotary sensor simulates mechanical variation. The master evaluates the angle and temperature thresholds, transmits the classification, and the slave commands a corresponding servo position of 0°, 90° or 180°.
+**Hardware highlights:** The rotary sensor is visible on the left, controller assemblies in the centre and lower portion, and the servo with white horn on the right. Jumper wires connect the assemblies. The firmware maps normal, under-extrusion and over-extrusion conditions to 0°, 90° and 180° servo commands respectively.
 
 ### Hardware and software interaction
 
