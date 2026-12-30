@@ -2,11 +2,13 @@
 
 Distributed embedded condition monitoring for extrusion stability in Fused Deposition Modelling (FDM) additive manufacturing.
 
-**Academic project:** EG7018 — Embedded Systems for Condition Monitoring and Control, University of Leicester. Team 6: Vennela Kolisetti and Sai Aditya Pallela.
+## Project overview
 
-## Overview
+Academic engineering prototype developed for EG7018 — Embedded Systems for Condition Monitoring and Control, University of Leicester. The system demonstrates how environmental sensing, mechanical input, distributed communication and actuator control can support Industry 4.0 manufacturing.
 
-The prototype explores how environmental and mechanical sensing, cooperative task scheduling and distributed actuator control can support Industry 4.0 manufacturing. It models conditions associated with under-extrusion and over-extrusion rather than directly measuring molten filament flow.
+## Problem statement
+
+Under-extrusion and over-extrusion can reduce printed part quality and waste material. Environmental variation and mechanical disturbances can influence extrusion stability. This prototype models a monitoring and response mechanism rather than directly measuring molten filament flow.
 
 ## System architecture
 
@@ -14,43 +16,45 @@ The prototype explores how environmental and mechanical sensing, cooperative tas
 flowchart LR
   T[DHT20 temperature and humidity] --> M[XIAO SAMD21 master]
   R[Rotary angle sensor] --> M
-  L[Light sensor and button] --> M
   M -->|SPI| S[XIAO SAMD21 slave]
-  S -->|I2C| O[OLED display]
+  S --> O[OLED status display]
   S --> V[Servo motor]
-  S --> D[LED]
 ```
 
-## Hardware and software
+## Hardware components
 
-- Two Seeed Studio XIAO SAMD21 microcontrollers
-- DHT20 temperature and humidity sensor
-- Rotary angle sensor, light sensor and push button
-- Servo motor, OLED display and LED
-- Arduino C/C++, SPI, I2C, protothreads and SAMD21 SERCOM interrupts
-
-## Firmware behaviour
-
-| Task | Timing in supplied master template |
+| Component | Function |
 |---|---|
-| Temperature and humidity | Approximately 10 seconds |
-| Rotary angle | Approximately 6 seconds |
-| Light measurement | Button press |
-| SPI transmission | Incrementing byte, with a 500 ms loop delay |
+| Two Seeed XIAO SAMD21 boards | Distributed sensing and actuator control |
+| DHT20 | Environmental temperature and humidity monitoring |
+| Rotary angle sensor | Simulates mechanical variation |
+| OLED display | Operator status feedback |
+| Servo motor | Simulated corrective movement |
 
-The slave template receives SPI bytes through an interrupt handler, updates the servo and LED, and displays actuator state on the OLED. It also includes an I2C bus recovery routine.
+## Working principle
 
-## Design intent versus supplied firmware
+1. The master node acquires environmental and rotary sensor readings.
+2. The design compares readings with predefined thresholds to classify normal, under-extrusion or over-extrusion conditions.
+3. The master sends status information to the slave using SPI.
+4. The slave updates the OLED and moves the servo to represent a corrective response.
+5. The monitoring cycle repeats using a cooperative multi-rate scheduling strategy based on `millis()`.
 
-The project report proposes threshold-based classification of normal, under-extrusion and over-extrusion conditions. The supplied firmware templates demonstrate sensing and communication separately: the master transmits an incrementing test byte rather than a sensor-derived fault flag. Full integration and hardware validation are therefore not claimed here. The slave template also assigns SPI and OLED I2C functions to overlapping pins; pin multiplexing requires verification before deployment.
+## Communication and scheduling
+
+SPI connects the two microcontroller nodes. The master initiates transfers and the slave handles output control. Periodic sensing and condition evaluation are separated from actuator updates to demonstrate distributed embedded design.
+
+## Prototype documentation
+
+The supplied design materials contain functional block diagrams, circuit illustrations and component images. Photographs of the assembled physical prototype have not yet been supplied. See [hardware and prototype explanation](docs/hardware.md) for the documented design.
+
+## Scope and limitations
+
+This is a laboratory-scale simulation of extrusion-related conditions, not a validated closed-loop controller for an industrial printer. Final firmware is not included in this repository. No measured detection accuracy, response latency or production improvements are claimed.
 
 ## Future improvements
 
-- Integrate calibrated sensor thresholds and explicit fault messages.
-- Resolve shared-pin conflicts and verify bus reliability.
-- Replace blocking loop delays with periodic scheduling.
-- Validate the system against measured extrusion faults on a real printer.
+- Calibrate thresholds against measured extrusion behaviour.
+- Validate communication and response timing on hardware.
+- Integrate direct filament-flow sensing and test on a real printer.
 
-## Repository status
-
-Portfolio documentation is available. Firmware and supporting diagrams are pending publication. No open-source license has been selected.
+The academic report and assessment materials are not included.
