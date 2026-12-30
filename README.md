@@ -52,13 +52,20 @@ The submitted project report documents 1 MHz SPI, mode 0, MSB first, and single-
 
 Humidity is displayed but does not determine status. The documented sketches contain blocking delays; scheduling is not fully non-blocking. Slave SPI and OLED pin multiplexing requires verification.
 
+## Firmware
+
+- [Master sketch](src/master/master.ino): DHT20 and rotary sensing, OLED readings, protothreads and SPI transmission.
+- [Slave sketch](src/slave/slave.ino): SERCOM0 SPI reception, OLED warnings, servo control and I2C recovery.
+
+Open each sketch separately in Arduino IDE with the Seeed XIAO SAMD21 board support installed. Required headers include SPI, Wire, U8x8 (U8g2), DHT (DHT20-compatible), protothreads (`pt.h`) and Servo. Exact library versions have not been verified.
+
 ## Prototype documentation
 
 The supplied design materials contain functional block diagrams, circuit illustrations and component images. Genuine prototype snapshots have been extracted from the team demonstration video; image upload and annotations are pending. See [hardware and prototype explanation](docs/hardware.md) for the documented design.
 
 ## Scope and limitations
 
-This is a laboratory-scale simulation of extrusion-related conditions, not a validated closed-loop controller for an industrial printer. Original firmware has been supplied separately; repository upload is pending. The implementation details above are based on the project report and have not been independently compiled or hardware-tested. No measured detection accuracy, response latency or production improvements are claimed.
+This is a laboratory-scale simulation of extrusion-related conditions, not a validated closed-loop controller for an industrial printer. Both team firmware sketches are included. They have not been independently compiled or hardware-tested. No measured detection accuracy, response latency or production improvements are claimed.
 
 ## Future improvements
 
