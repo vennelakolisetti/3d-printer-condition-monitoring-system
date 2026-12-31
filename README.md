@@ -4,7 +4,7 @@ Distributed embedded condition monitoring for extrusion stability in Fused Depos
 
 ## Project overview
 
-Academic engineering prototype developed for EG7018 — Embedded Systems for Condition Monitoring and Control, University of Leicester. The system demonstrates how environmental sensing, mechanical input, distributed communication and actuator control can support Industry 4.0 manufacturing.
+Team engineering prototype developed for EG7018 — Embedded Systems for Condition Monitoring and Control, University of Leicester. The system demonstrates how environmental sensing, mechanical input, distributed communication and actuator control can support Industry 4.0 manufacturing.
 
 ## Problem statement
 
@@ -29,7 +29,7 @@ flowchart LR
 | Two Seeed XIAO SAMD21 boards | Distributed sensing and actuator control |
 | DHT20 | Environmental temperature and humidity monitoring |
 | Rotary angle sensor | Simulates mechanical variation |
-| OLED display | Operator status feedback |
+| Two OLED displays | Sensor readings (master) and status feedback (slave) |
 | Servo motor | Simulated corrective movement |
 
 ## Working principle
@@ -42,64 +42,64 @@ flowchart LR
 
 ## Communication and scheduling
 
-The submitted project report documents 1 MHz SPI, mode 0, MSB first, and single-byte status messages. The master uses protothreads with nominal 5 s environmental and 3 s rotary sampling intervals. The slave uses SERCOM0 interrupt-driven reception and an I2C OLED health check.
+- **SPI link:** 1 MHz, mode 0, MSB first. The master sends one status byte per loop.
+- **Master:** two protothreads sample the DHT20 every 5 s and the rotary sensor every 3 s.
+- **Slave:** receives the status byte in a SERCOM0 interrupt and checks the OLED on the I2C bus every 500 ms, recovering the bus if the display stops responding.
 
-| Status | Classification | Servo command |
+| Status | Classification | Condition | Servo |
+|---|---|---|---|
+| 1 | Under-extrusion | Temperature below 24 °C or angle below 30° | 90° |
+| 2 | Over-extrusion | Otherwise, temperature above 30 °C or angle above 220° | 180° |
+| 0 | Normal | Otherwise | 0° |
+
+Humidity is displayed but does not affect the status.
+
+## Pin mapping
+
+| Board | Signal | Pin |
 |---|---|---|
-| 1 | Temperature below 24 °C or angle below 30° | 90° |
-| 2 | Otherwise, temperature above 30 °C or angle above 220° | 180° |
-| 0 | Otherwise, normal | 0° |
+| Master | Rotary angle sensor | A0 |
+| Master | SPI slave select | D2 |
+| Slave | SPI MOSI | D2 |
+| Slave | SPI SCK | D3 |
+| Slave | SPI MISO | D4 |
+| Slave | SPI slave select | D5 |
+| Slave | Servo | D0 |
 
-Humidity is displayed but does not determine status. The documented sketches contain blocking delays; scheduling is not fully non-blocking. Slave SPI and OLED pin multiplexing requires verification.
+The DHT20 and both OLED displays use I2C.
 
 ## Firmware
 
 - [Master sketch](src/master/master.ino): DHT20 and rotary sensing, OLED readings, protothreads and SPI transmission.
 - [Slave sketch](src/slave/slave.ino): SERCOM0 SPI reception, OLED warnings, servo control and I2C recovery.
 
-Open each sketch separately in Arduino IDE with the Seeed XIAO SAMD21 board support installed. Required headers include SPI, Wire, U8x8 (U8g2), DHT (DHT20-compatible), protothreads (`pt.h`) and Servo. Exact library versions have not been verified.
+Open each sketch separately in Arduino IDE with Seeed XIAO SAMD21 board support installed. Required libraries: SPI, Wire, U8g2 (for U8x8), a DHT library with DHT20 support, protothreads (`pt.h`) and Servo.
 
-## Real hardware prototype and demonstration
+The slave waits for a USB serial connection at start-up, so open its serial monitor after powering it.
 
-### 1. Connected physical prototype
+## Prototype
 
-**Hardware highlights:** Two powered XIAO controller assemblies, integrated OLED displays, jumper wiring and a rotary angle sensor (black shaft on the left). The upper assembly is connected to the rotary input; the lower display provides condition feedback.
+| Normal extrusion | Over-extrusion warning |
+|---|---|
+| ![Prototype showing normal extrusion](images/prototype_normal.jpg) | ![Prototype showing an over-extrusion warning](images/prototype_over_extrusion.jpg) |
 
-### 2. Firmware development environment
+In both photos the upper board is the master, connected to the rotary angle sensor on the left. The lower board is the slave, showing the received status on its OLED. The servo with the white horn is on the right of the second photo.
 
-**Software highlights:** Arduino IDE windows on the laptop show the development environment used for the master and slave sketches. The firmware implements sensor acquisition, threshold classification and SPI communication.
+| Arduino IDE | Slave firmware and serial monitor |
+|---|---|
+| ![Master and slave sketches in Arduino IDE](images/arduino_ide.jpg) | ![Slave firmware with serial output](images/slave_firmware_serial.jpg) |
 
-### 3. Slave firmware and serial debugging
-
-**Software highlights:** The closer laptop view shows Arduino source code and serial monitor output. The slave firmware handles received status bytes, OLED messages and servo commands. The photograph does not establish measured timing or accuracy.
-
-### 4. Physical integration and actuator demonstration
-
-**Hardware highlights:** The rotary sensor is visible on the left, controller assemblies in the centre and lower portion, and the servo with white horn on the right. Jumper wires connect the assemblies. The firmware maps normal, under-extrusion and over-extrusion conditions to 0°, 90° and 180° servo commands respectively.
-
-### Hardware and software interaction
-
-```mermaid
-flowchart TD
- A[Physical sensor inputs] --> B[Master sensor acquisition]
- B --> C[Master OLED readings]
- B --> D[Threshold classification]
- D --> E[SPI status byte]
- E --> F[Slave interrupt reception]
- F --> G[Slave OLED status]
- F --> H[Servo position command]
-```
-
-Original demonstration-video snapshots have been prepared for these four stages but are not yet hosted in the repository. See [hardware documentation](docs/hardware.md) for further details.
+See the [hardware documentation](docs/hardware.md) for more detail.
 
 ## Scope and limitations
 
-This is a laboratory-scale simulation of extrusion-related conditions, not a validated closed-loop controller for an industrial printer. Both team firmware sketches are included. They have not been independently compiled or hardware-tested. No measured detection accuracy, response latency or production improvements are claimed.
+- This is a laboratory-scale simulation of extrusion conditions, not a validated controller for an industrial printer.
+- Detection accuracy and response time have not been measured.
+- The sketches contain some blocking delays, so scheduling is not fully non-blocking.
+- On the slave, the SPI MISO and select signals share pins D4 and D5 with the OLED's I2C bus. Moving one of them to separate pins would make the design more robust.
 
 ## Future improvements
 
 - Calibrate thresholds against measured extrusion behaviour.
-- Validate communication and response timing on hardware.
+- Measure communication and response timing on hardware.
 - Integrate direct filament-flow sensing and test on a real printer.
-
-The academic report and assessment materials are not included.
