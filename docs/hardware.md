@@ -19,7 +19,7 @@ flowchart TD
   D --> F[Servo]
 ```
 
-This is a functional diagram, not a verified pin-level wiring schematic.
+This is a functional diagram. Pin numbers are in the [README](../README.md#pin-mapping).
 
 ## Operating sequence
 
@@ -33,8 +33,10 @@ flowchart TD
   F --> B
 ```
 
-The documented design distinguishes normal, under-extrusion and over-extrusion states. Exact calibrated thresholds and verified performance data are not provided here.
+The documented design distinguishes normal, under-extrusion and over-extrusion states. The thresholds are listed in the [README](../README.md#communication-and-scheduling). They are demonstration values, not calibrated against a real printer.
 
-## Physical prototype photographs
+## Prototype photographs
 
-Actual assembled-prototype photographs are not present in the supplied design materials. Component illustrations and circuit drawings are not presented as photographs of the team's assembled hardware.
+| Normal extrusion | Over-extrusion warning |
+|---|---|
+| ![Prototype showing normal extrusion](../images/prototype_normal.jpg) | ![Prototype showing an over-extrusion warning](../images/prototype_over_extrusion.jpg) |
